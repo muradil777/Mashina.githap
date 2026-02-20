@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Car Game</title>
+<style>
+body{
+    margin:0;
+    background:black;
+    overflow:hidden;
+    font-family:Arial;
+}
+canvas{
+    display:block;
+    margin:auto;
+    background:#333;
+}
+#menu{
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    background:rgba(0,0,0,0.8);
+    color:white;
+}
+button{
+    padding:15px 40px;
+    font-size:20px;
+    cursor:pointer;
+    border:none;
+    background:red;
+    color:white;
+}
+#score{
+    position:absolute;
+    top:10px;
+    left:10px;
+    color:white;
+    font-size:20px;
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>🚗 CAR RACING PRO</h1>
+    <button onclick="startGame()">START GAME</button>
+</div>
+
+<div id="score">Score: 0</div>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player, enemies, score, speed, gameRunning, roadOffset;
+
+function init(){
+    player = {x:180,y:500,width:40,height:80};
+    enemies=[];
+    score=0;
+    speed=4;
+    roadOffset=0;
+    gameRunning=true;
+
+    for(let i=0;i<3;i++){
+        enemies.push({
+            x:Math.random()*360,
+            y:Math.random()*-600,
+            width:40,
+            height:80
+        });
+    }
+}
+
+function drawRoad(){
+    ctx.fillStyle="#555";
+    ctx.fillRect(190,roadOffset,20,100);
+    ctx.fillRect(190,roadOffset-150,20,100);
+    ctx.fillRect(190,roadOffset-300,20,100);
+    ctx.fillRect(190,roadOffset-450,20,100);
+    roadOffset+=speed;
+    if(roadOffset>150) roadOffset=0;
+}
+
+function drawPlayer(){
+    ctx.fillStyle="red";
+    ctx.fillRect(player.x,player.y,player.width,player.height);
+}
+
+function drawEnemies(){
+    ctx.fillStyle="yellow";
+    enemies.forEach(e=>{
+        ctx.fillRect(e.x,e.y,e.width,e.height);
+    });
+}
+
+function update(){
+    enemies.forEach(e=>{
+        e.y+=speed;
+
+        if(e.y>600){
+            e.y=-100;
+            e.x=Math.random()*360;
+            score++;
+            speed+=0.2;
+            document.getElementById("score").innerText="Score: "+score;
+        }
+
+        if(player.x<e.x+e.width &&
+           player.x+player.width>e.x &&
+           player.y<e.y+e.height &&
+           player.y+player.height>e.y){
+            gameOver();
+        }
+    });
+}
+
+function gameLoop(){
+    if(!gameRunning) return;
+    ctx.clearRect(0,0,400,600);
+    drawRoad();
+    drawPlayer();
+    drawEnemies();
+    update();
+    requestAnimationFrame(gameLoop);
+}
+
+function gameOver(){
+    gameRunning=false;
+    ctx.fillStyle="white";
+    ctx.font="30px Arial";
+    ctx.fillText("💥 GAME OVER",90,300);
+    setTimeout(()=>{
+        document.getElementById("menu").style.display="flex";
+    },1500);
+}
+
+function startGame(){
+    document.getElementById("menu").style.display="none";
+    init();
+    gameLoop();
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.key==="ArrowLeft" && player.x>0) player.x-=20;
+    if(e.key==="ArrowRight" && player.x<360) player.x+=20;
+});
+</script>
+
+</body>
+</html>
